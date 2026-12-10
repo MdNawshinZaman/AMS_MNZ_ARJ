@@ -1,0 +1,41 @@
+{% extends "proctoring/base.html" %}
+{% block title %}Report · {{ session.full_name }}{% endblock %}
+{% block content %}
+<p class="no-print"><a href="{% url 'controller-list' %}">&larr; All sessions</a></p>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0 0 4px">Proctoring report: {{ session.full_name|default:"(no name)" }}</h2>
+      <div class="muted">Username {{ session.username }} · Student ID {{ session.student_id }} · Exam ID {{ session.exam_id }}</div>
+    </div>
+    <button class="btn no-print" onclick="window.print()">Print report</button>
+  </div>
+  <table style="margin-top:12px">
+    <tr><th>Status</th><td>{% if session.is_reported %}<span class="badge reported">Reported</span> {% endif %}<span class="badge {{ session.status }}">{{ session.get_status_display }}</span></td></tr>
+    <tr><th>Counted flags</th><td><strong>{{ session.flag_count }}</strong> (report after more than 3)</td></tr>
+    <tr><th>Reported at</th><td>{{ session.reported_at|date:"M j, Y H:i:s"|default:"-" }}</td></tr>
+    <tr><th>Started</th><td>{{ session.started_at|date:"M j, Y H:i:s" }}</td></tr>
+    <tr><th>Ended</th><td>{{ session.ended_at|date:"M j, Y H:i:s"|default:"-" }}</td></tr>
+    <tr><th>Browser</th><td class="muted">{{ session.user_agent|default:"-" }}</td></tr>
+  </table>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">Timeline</h3>
+  <table>
+    <thead><tr><th>#</th><th>Time</th><th>Rule</th><th>Measured</th><th>Photo</th></tr></thead>
+    <tbody>
+    {% for f in flags %}
+      <tr{% if not f.counted %} class="muted"{% endif %}>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ f.occurred_at|date:"H:i:s" }}</td>
+        <td>{{ f.label }}</td>
+        <td>{% for k, v in f.detail.items %}<div><span class="muted">{{ k }}:</span> {{ v }}</div>{% empty %}-{% endfor %}</td>
+        <td>{% if f.pk in has_snapshot %}<a href="{% url 'controller-snapshot' f.pk %}" target="_blank"><img src="{% url 'controller-snapshot' f.pk %}" alt="Snapshot at {{ f.occurred_at|date:'H:i:s' }}" style="width:160px;border-radius:4px;border:1px solid var(--line)"></a>{% else %}<span class="muted">-</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="muted">No flags recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

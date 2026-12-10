@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proctoring demo</title>
+  <style>
+    body { margin:0; font:15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#f6f7f9; color:#1f2933; }
+    main { max-width:760px; margin:32px auto; padding:0 16px; }
+    .card { background:#fff; border:1px solid #e4e7eb; border-radius:8px; padding:20px; margin-bottom:16px; }
+    button { padding:10px 16px; border-radius:6px; border:0; background:#1d4ed8; color:#fff; font:inherit; cursor:pointer; }
+    button.secondary { background:#e4e7eb; color:#1f2933; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 style="margin-top:0">Proctoring demo exam</h1>
+    <p>This page runs the proctoring watcher without AMS, as a fake applicant "Applicant A" (student 999, exam {{ exam_id }}). Open the <a href="/controller/" target="_blank">controller dashboard</a> in another window to watch the flags arrive.</p>
+    <p><button id="start">Start demo exam</button> <button id="finish" class="secondary">Submit (end session)</button></p>
+  </div>
+  <div class="card">
+    <h2>Question 1</h2>
+    <p>Which data structure uses first in, first out order?</p>
+    <label><input type="radio" name="q1"> Stack</label><br>
+    <label><input type="radio" name="q1"> Queue</label><br>
+    <label><input type="radio" name="q1"> Tree</label>
+  </div>
+</main>
+<script src="{% static 'proctoring/watcher.js' %}"></script>
+<script>
+  document.getElementById('start').onclick = function () {
+    window.AMSProctor.start({ apiBase: location.origin + '/api', assetBase: location.origin + '/static/proctoring', studentId: 999, examId: {{ exam_id }}, username: 'demo', fullName: 'Applicant A', debug: true });
+  };
+  document.getElementById('finish').onclick = function () {
+    window.AMSProctor.stop({ end: true });
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Render Blueprint for the proctoring server. Secret values are entered in the
+# Render dashboard (sync: false) and are never written in this file.
+services:
+  - type: web
+    name: ams-proctoring
+    runtime: python
+    plan: free
+    rootDir: server
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py ensure_schema &&
+      python manage.py migrate --no-input &&
+      python manage.py collectstatic --no-input &&
+      python manage.py create_controller controller
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 60 proctor_server.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: PROCTOR_CONTROLLER_PASSWORD
+        sync: false
+      - key: PROCTOR_DB_SCHEMA
+        value: proctoring
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://ams-student-portal.vercel.app,http://localhost:3000
+      - key: PROCTOR_DEMO_PAGE
+        value: "1"

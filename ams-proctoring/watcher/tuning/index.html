@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Threshold Tester</title>
+  <style>
+    :root { --bg: #f4f6f9; --card: #ffffff; --ink: #1d2433; --muted: #5d6779; --line: #dde2ea; --ok: #1d7a46; --bad: #c62828; --warn: #a86400; --accent: #2457c5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+    header { padding: 14px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 2px 0 0; color: var(--muted); }
+    main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(340px, 460px); gap: 16px; padding: 16px 20px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    video { width: 100%; max-width: 640px; aspect-ratio: 4 / 3; background: #111; border-radius: 8px; transform: scaleX(-1); display: block; }
+    button { font: inherit; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    #status { margin: 10px 0 0; color: var(--muted); }
+    #status.error { color: var(--bad); }
+    .readings { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 14px; align-items: baseline; }
+    .readings .name { color: var(--muted); }
+    .readings .value { font-size: 20px; font-weight: 600; }
+    .readings .limit { color: var(--muted); font-size: 13px; text-align: right; }
+    .value.bad { color: var(--bad); }
+    .value.ok { color: var(--ok); }
+    .value.note { color: var(--warn); }
+    #flags { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+    #flags li { padding: 7px 0; border-top: 1px solid var(--line); }
+    #flags li:first-child { border-top: 0; }
+    #flags .time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 8px; }
+    #flags .what { font-weight: 600; color: var(--bad); }
+    #flags .why { color: var(--muted); }
+    #flags li.fresh { animation: flash 1.2s ease-out; }
+    @keyframes flash { from { background: #ffe1e1; } to { background: transparent; } }
+    .count { font-weight: 600; }
+    fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 10px 0 4px; }
+    fieldset:first-of-type { border-top: 0; padding-top: 0; }
+    legend { font-weight: 600; padding: 0; }
+    .row { display: grid; grid-template-columns: 1fr 150px 72px; gap: 8px; align-items: center; margin: 6px 0; }
+    .row label { color: var(--muted); }
+    .row input[type=range] { width: 100%; }
+    .row output { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .row.changed output { color: var(--accent); }
+    .row.off { opacity: 0.45; }
+    #changes { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 10px; min-height: 44px; margin: 0 0 10px; font-size: 14px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Proctoring threshold tester</h1>
+    <p>Try the camera checks with different limits. This page runs only on this PC, saves nothing to AMS and changes nothing on the live site.</p>
+  </header>
+  <main>
+    <section>
+      <div class="card">
+        <video id="video" muted playsinline></video>
+        <div class="actions" style="margin-top:10px">
+          <button id="start" class="primary">Start camera</button>
+        </div>
+        <p id="status">Press "Start camera" and allow the camera.</p>
+      </div>
+      <div class="card">
+        <h2>What the camera sees now</h2>
+        <div class="readings" id="readings"></div>
+      </div>
+      <div class="card">
+        <h2>Flags with these settings (<span class="count" id="flagCount">0</span>)</h2>
+        <ul id="flags"></ul>
+        <div class="actions" style="margin-top:10px"><button id="clearFlags">Clear list</button></div>
+      </div>
+    </section>
+    <section>
+      <div class="card">
+        <h2>Settings</h2>
+        <form id="settings"></form>
+        <p class="hint">Changing a setting restarts the timers, so a check that was counting starts again.</p>
+      </div>
+      <div class="card">
+        <h2>Changes to send to Claude</h2>
+        <p id="changes"></p>
+        <div class="actions">
+          <button id="copy">Copy changes</button>
+          <button id="reset">Back to live settings</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="tuning.js"></script>
+</body>
+</html>

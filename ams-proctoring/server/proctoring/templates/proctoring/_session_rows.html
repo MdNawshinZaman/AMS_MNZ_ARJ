@@ -1,0 +1,13 @@
+{% for s in sessions %}
+<tr class="{% if s.is_reported %}reported{% endif %}">
+  <td><strong>{{ s.full_name|default:"(no name)" }}</strong><br><span class="muted">{{ s.username }} · ID {{ s.student_id }}</span></td>
+  <td>{{ s.exam_id }}</td>
+  <td>{{ s.started_at|date:"M j, H:i:s" }}</td>
+  <td>{{ s.ended_at|date:"M j, H:i:s"|default:"-" }}</td>
+  <td><strong>{{ s.flag_count }}</strong></td>
+  <td>{% if s.is_reported %}<span class="badge reported">Reported</span> {% endif %}<span class="badge {{ s.status }}">{{ s.get_status_display }}</span></td>
+  <td><a href="{% url 'controller-detail' s.pk %}">View report</a></td>
+</tr>
+{% empty %}
+<tr><td colspan="7" class="muted">No proctoring sessions yet.</td></tr>
+{% endfor %}

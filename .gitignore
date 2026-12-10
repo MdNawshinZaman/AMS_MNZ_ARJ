@@ -1,0 +1,10 @@
+.env
+.env.local
+node_modules/
+venv/
+.next/
+__pycache__/
+*.dump
+*.sqlite3
+*.log
+pgdata/
