@@ -1,6 +1,6 @@
 # AMS: Admission Test Management System, Daffodil International University
 
-The complete source code of AMS in one repository.
+The complete source code of AMS in one repository .
 
 | Folder | What it is | Built with |
 |---|---|---|
